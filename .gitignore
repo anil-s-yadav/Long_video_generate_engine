@@ -1,26 +1,43 @@
-# Dependencies
+# Dependencies (reinstall cleanly per laptop via `npm ci` / `npm install`)
 node_modules/
 
-# Build & Render Outputs
+# Render Outputs & Incremental Caches (regenerate locally, never commit)
 out/
 .render-cache/
 .remotion-tmp/
-raw-assets/
+.remotion/
+.webpack/
 dist/
 build/
 
-# Python & Temp Caches
+# Oversized Raw Source Downloads (>100MB trailers/footage stay local outside Git)
+raw-assets/
+
+# Large Stitched Uncompressed Master WAV (regenerate with `npm run prep-audio`; track compact master_vo.mp3 instead)
+public/**/master_vo.wav
+public/**/*.tmp.*
+public/**/.norm_*
+
+# Python & Local Environments (setup per laptop)
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
-tmp_*
-*.tmp
+.venv/
+venv/
+env/
 .cache/
 
-# Logs & OS files
+# Temp, Logs & OS / Editor Clutter
+tmp_*
+*.tmp
 *.log
+npm-debug.log*
+yarn-error.log*
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
 .env
 .env.local
-node_modules
+.env.*.local

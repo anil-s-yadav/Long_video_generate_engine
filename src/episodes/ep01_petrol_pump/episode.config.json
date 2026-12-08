@@ -4,7 +4,7 @@
   "compositionId": "LongFormEpisode",
   "thumbId": "Ep01PetrolPumpThumb",
   "outFile": "final_1080p.mp4",
-  "sharedAssetDirs": ["assets"],
+  "sharedAssetDirs": ["petrol-pump", "bgm", "sfx"],
   "scenes": [
     { "id": 1, "name": "scene-1-hook", "start": 0, "end": 149 },
     { "id": 2, "name": "scene-2-ledger", "start": 150, "end": 299 },

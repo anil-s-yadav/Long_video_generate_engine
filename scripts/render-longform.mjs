@@ -31,11 +31,10 @@ process.env.TMP = TMP_SYS;
 
 fs.rmSync(STAGE_DIR, { recursive: true, force: true });
 fs.mkdirSync(STAGE_DIR, { recursive: true });
-for (const sub of ["assets", "bgm", "sfx"]) {
-  const srcSub = path.join(ROOT, "public", sub);
-  if (fs.existsSync(srcSub)) {
-    fs.symlinkSync(srcSub, path.join(STAGE_DIR, sub), process.platform === "win32" ? "junction" : "dir");
-  }
+for (const entry of fs.readdirSync(path.join(ROOT, "public"), { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const srcSub = path.join(ROOT, "public", entry.name);
+  fs.symlinkSync(srcSub, path.join(STAGE_DIR, entry.name), process.platform === "win32" ? "junction" : "dir");
 }
 
 const serveUrl = await bundle({

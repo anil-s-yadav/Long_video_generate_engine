@@ -3,17 +3,16 @@
  * Long-Form Multi-Part Audio Stitcher + Breath/Pause Trimmer + Loudness Normalizer
  *
  * Reads sequential voiceover parts (`part1.wav`, `part2.wav`, `part3.wav`, ...) from
- * `public/assets/audio/` (or `--dir=...`), trims dead-air pauses longer than `--max-pause` (0.12s)
+ * `public/<episode-folder>/` (or `--dir=...`), trims dead-air pauses longer than `--max-pause` (0.12s)
  * down to `--target-pause` (0.09s), joins parts with clean 5ms PCM edge fades and
  * `--chapter-pause` (0.20s) breathing room, normalizes to broadcast EBU R128 (`loudnorm -14 LUFS`),
  * and emits:
- *   - `public/assets/audio/voiceover-master.wav`
- *   - `public/assets/audio/voiceover-master.mp3`
- *   - `public/assets/audio/stitched-segments.json`
+ *   - `public/<episode-folder>/master_vo.wav`
+ *   - `public/<episode-folder>/master_vo.mp3`
+ *   - `public/<episode-folder>/stitched-segments.json`
  *
  * Usage:
- *   npm run stitch:audio
- *   npm run stitch:audio -- --dir=public/assets/audio --rate=1.05 --max-pause=0.12
+ *   npm run stitch:audio -- --dir=public/petrol-pump --rate=1.0
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -31,7 +30,7 @@ const getArg = (prefix, fallback) => {
   return f ? f.slice(prefix.length) : fallback;
 };
 
-const audioDir = path.resolve(ROOT, getArg("--dir=", "public/assets/audio"));
+const audioDir = path.resolve(ROOT, getArg("--dir=", "public/petrol-pump"));
 const maxPauseSec = Number(getArg("--max-pause=", "0.12"));
 const targetPauseSec = Math.min(maxPauseSec, Number(getArg("--target-pause=", "0.09")));
 const chapterPauseSec = Number(getArg("--chapter-pause=", "0.20"));
@@ -182,8 +181,8 @@ execFileSync(ffmpegBin, [
   "-acodec", "pcm_s16le", joinedWav,
 ]);
 
-const outWav = path.join(audioDir, "voiceover-master.wav");
-const outMp3 = path.join(audioDir, "voiceover-master.mp3");
+const outWav = path.join(audioDir, "master_vo.wav");
+const outMp3 = path.join(audioDir, "master_vo.mp3");
 
 execFileSync(ffmpegBin, [
   "-y", "-loglevel", "error", "-i", joinedWav,
@@ -215,4 +214,4 @@ fs.writeFileSync(
 );
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
-console.log(`[STITCHED] ${partFiles.length} parts -> voiceover-master.wav / .mp3 (${totalDurationSec.toFixed(2)}s @ ${lufsTarget} LUFS)`);
+console.log(`[STITCHED] ${partFiles.length} parts -> master_vo.wav / .mp3 (${totalDurationSec.toFixed(2)}s @ ${lufsTarget} LUFS)`);

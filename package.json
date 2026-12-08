@@ -4,6 +4,7 @@
   "description": "High-performance 16:9 Full HD (1920x1080, 30fps) YouTube long-form documentary engine powered by Remotion",
   "scripts": {
     "prep-audio": "python scripts/prepare_audio.py",
+    "sync:check": "node scripts/git-sync-check.mjs",
     "gen-sfx": "node scripts/generate_sfx.mjs",
     "studio": "remotion studio src/index.ts",
     "qa:stills": "node scripts/render-qa-stills.mjs",

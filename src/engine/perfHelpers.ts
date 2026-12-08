@@ -1,8 +1,8 @@
 import { staticFile } from "remotion";
 
-export const secToFrames = (sec: number, fps = 60): number => Math.round(sec * fps);
+export const secToFrames = (sec: number, fps = 30): number => Math.round(sec * fps);
 
-export const framesToSec = (frames: number, fps = 60): number => Number((frames / fps).toFixed(3));
+export const framesToSec = (frames: number, fps = 30): number => Number((frames / fps).toFixed(3));
 
 export const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
@@ -10,17 +10,19 @@ export const staggerOffset = (index: number, stepFrames: number, startFrame = 0)
   startFrame + Math.max(0, index) * stepFrames;
 
 /**
- * Resolves a filename cleanly inside `public/assets/{audio|clips|stills}/`
- * or accepts full relative `public/` paths and HTTP URLs unchanged.
+ * Resolves an asset cleanly relative to `public/`:
+ *  - Accepts direct `public/` relative paths (`"petrol-pump/clip1.mp4"`, `"bgm/noir-mystery.mp3"`)
+ *  - Or prepends active `episodeFolder` (`resolveLongFormAsset("clip1.mp4", "petrol-pump") -> staticFile("petrol-pump/clip1.mp4")`)
  */
 export const resolveLongFormAsset = (
-  category: "audio" | "clips" | "stills",
-  fileOrPath: string
+  fileOrPath: string,
+  episodeFolder?: string
 ): string => {
   const trimmed = fileOrPath.trim();
   if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) return trimmed;
-  if (trimmed.startsWith("assets/")) return staticFile(trimmed);
-  return staticFile(`assets/${category}/${trimmed}`);
+  if (trimmed.includes("/") || !episodeFolder) return staticFile(trimmed);
+  const cleanDir = episodeFolder.replace(/^\/+|\/+$/g, "");
+  return staticFile(`${cleanDir}/${trimmed}`);
 };
 
 export interface EpisodeSceneWindow {

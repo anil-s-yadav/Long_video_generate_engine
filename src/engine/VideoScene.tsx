@@ -4,8 +4,9 @@ import { resolveLongFormAsset } from "./perfHelpers";
 import { TOKENS } from "./tokens";
 
 export interface VideoSceneProps {
-  /** Filename under `public/assets/clips/` (or dark documentary studio fallback when omitted) */
+  /** Filename under `public/<episodeFolder>/` or relative `public/` path */
   clip?: string;
+  episodeFolder?: string;
   /** Optional known clip duration in frames; auto-adjusts slow playback (>=0.82x) or loops cleanly if beat is longer */
   clipDurationFrames?: number;
   zoomEnd?: number;
@@ -23,7 +24,7 @@ const VIGNETTE_STYLE: React.CSSProperties = {
  * Fullscreen 16:9 VideoScene (`1920x1080`, GPU transform-only zoom + top/bottom vignette).
  */
 export const VideoScene: React.FC<VideoSceneProps> = React.memo(
-  ({ clip, clipDurationFrames, zoomEnd = 1.04, vignetteOpacity = 0.62, children }) => {
+  ({ clip, episodeFolder, clipDurationFrames, zoomEnd = 1.04, vignetteOpacity = 0.62, children }) => {
     const frame = useCurrentFrame();
     const { durationInFrames } = useVideoConfig();
 
@@ -54,7 +55,7 @@ export const VideoScene: React.FC<VideoSceneProps> = React.memo(
 
     const videoEl = clip ? (
       <OffthreadVideo
-        src={resolveLongFormAsset("clips", clip)}
+        src={resolveLongFormAsset(clip, episodeFolder)}
         playbackRate={playbackRate}
         muted
         style={{ width: "100%", height: "100%", objectFit: "cover" }}

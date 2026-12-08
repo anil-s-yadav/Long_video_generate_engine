@@ -3,13 +3,12 @@
  * Long-Form Whisper / RMS Speech-Beat Synchronizer (`60fps`)
  *
  * Generates sample-accurate word/sentence timestamps & Remotion beat cues from
- * `public/assets/audio/voiceover-master.wav` (or `.mp3`):
+ * `public/<episode-folder>/master_vo.mp3` (or `.wav`):
  *   - Uses OpenAI Whisper CLI (`whisper`) when available locally, OR
  *   - Falls back cleanly to zero-dependency bundled FFmpeg RMS burst + `--script=` word mapper
  *
  * Usage:
- *   npm run whisper:sync
- *   npm run whisper:sync -- public/assets/audio/voiceover-master.wav --episode=ep01_petrol_pump --fps=60
+ *   npm run whisper:sync -- public/petrol-pump/master_vo.mp3 --episode=ep01_petrol_pump --fps=30
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -22,20 +21,20 @@ const ffmpegBin = fs.existsSync(FFMPEG) ? FFMPEG : "ffmpeg";
 const ffprobeBin = fs.existsSync(FFPROBE) ? FFPROBE : "ffprobe";
 
 const args = process.argv.slice(2);
-const audioArg = args.find((a) => !a.startsWith("--")) || "public/assets/audio/voiceover-master.mp3";
+const audioArg = args.find((a) => !a.startsWith("--")) || "public/petrol-pump/master_vo.mp3";
 const getArg = (prefix, fallback) => {
   const f = args.find((a) => a.startsWith(prefix));
   return f ? f.slice(prefix.length) : fallback;
 };
 
-const fps = Number(getArg("--fps=", "60"));
+const fps = Number(getArg("--fps=", "30"));
 const epSlug = getArg("--episode=", "ep01_petrol_pump");
 const scriptArg = getArg("--script=", "");
 const absAudio = path.isAbsolute(audioArg) ? audioArg : path.join(ROOT, audioArg);
 
 if (!fs.existsSync(absAudio)) {
   console.error(`Audio file not found: ${absAudio}`);
-  console.error("Drop part1.wav / part2.wav in public/assets/audio/ and run `npm run stitch:audio` first.");
+  console.error("Drop part1.wav / part2.wav inside public/<episode-folder>/ and run `npm run prep-audio` first.");
   process.exit(1);
 }
 

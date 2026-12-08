@@ -59,8 +59,9 @@ const s2Frames = Math.round(25 * fps);
 const s3Frames = Math.round(20 * fps);
 const totalFrames = s1Frames + s2Frames + s3Frames;
 
+const episodeFolder = toKebabSlug(rawSlug);
 const publicRoot = path.join(ROOT, "public");
-const publicDir = path.join(publicRoot, "assets");
+const publicDir = path.join(publicRoot, episodeFolder);
 const scenesDir = path.join(ROOT, "src", "episodes", slug);
 const thumbFile = path.join(scenesDir, `${pascal}Thumb.tsx`);
 const rootTsx = path.join(ROOT, "src", "Root.tsx");
@@ -70,9 +71,7 @@ if (fs.existsSync(scenesDir)) {
   process.exit(1);
 }
 
-fs.mkdirSync(path.join(publicDir, "audio"), { recursive: true });
-fs.mkdirSync(path.join(publicDir, "clips"), { recursive: true });
-fs.mkdirSync(path.join(publicDir, "stills"), { recursive: true });
+fs.mkdirSync(publicDir, { recursive: true });
 fs.mkdirSync(scenesDir, { recursive: true });
 
 fs.writeFileSync(
@@ -284,7 +283,7 @@ export const ${pascal}Video: React.FC = () => {
       }}
     >
       <AudioEngine
-        voiceoverSrc="assets/audio/voiceover-master.mp3"
+        voiceoverSrc="${episodeFolder}/master_vo.mp3"
         voiceoverVolume={1.0}
         playbackRate={${prefixUpper}_PLAYBACK_RATE}
         bgmKey="${bgmKey}"

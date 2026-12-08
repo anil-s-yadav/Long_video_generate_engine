@@ -6,8 +6,9 @@ import { TOKENS } from "./tokens";
 export type StillMotionPreset = "zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "slow-push";
 
 export interface StillSceneProps {
-  /** Filename under `public/assets/stills/` (or dark studio canvas fallback when omitted) */
+  /** Filename under `public/<episodeFolder>/` or relative `public/` path */
   still?: string;
+  episodeFolder?: string;
   motion?: StillMotionPreset;
   /** Optional darkened overlay (0 to 0.65) for contrast behind large math cards */
   dimOverlay?: number;
@@ -18,7 +19,7 @@ export interface StillSceneProps {
  * Fullscreen 2.5D Static Art / Nano Banana Still Scene (GPU `translate3d` + `scale` presets only).
  */
 export const StillScene: React.FC<StillSceneProps> = React.memo(
-  ({ still, motion = "zoom-in", dimOverlay = 0.25, children }) => {
+  ({ still, episodeFolder, motion = "zoom-in", dimOverlay = 0.25, children }) => {
     const frame = useCurrentFrame();
     const { durationInFrames } = useVideoConfig();
     const lastF = Math.max(1, durationInFrames - 1);
@@ -58,7 +59,7 @@ export const StillScene: React.FC<StillSceneProps> = React.memo(
         >
           {still ? (
             <Img
-              src={resolveLongFormAsset("stills", still)}
+              src={resolveLongFormAsset(still, episodeFolder)}
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (

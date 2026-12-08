@@ -1,13 +1,40 @@
 {
   "fps": 30,
-  "masterVoPath": "assets/audio/master_vo.wav",
-  "hasMasterVo": false,
-  "bgmPath": "assets/audio/bgm.mp3",
+  "episodeFolder": "petrol-pump",
+  "masterVoPath": "petrol-pump/master_vo.mp3",
+  "masterVoWavPath": "petrol-pump/master_vo.wav",
+  "hasMasterVo": true,
+  "bgmPath": "petrol-pump/bgm.mp3",
   "hasBgm": false,
   "bgmVolume": 0.07,
-  "totalDurationSec": 0.0,
-  "totalFrames": 0,
+  "totalDurationSec": 293.35,
+  "totalFrames": 8801,
   "whisperEngine": "none",
-  "chapters": [],
+  "chapters": [
+    {
+      "index": 1,
+      "part": "part1.wav",
+      "startSec": 0.0,
+      "endSec": 69.82,
+      "startFrame": 0,
+      "endFrame": 2095
+    },
+    {
+      "index": 2,
+      "part": "part2.wav",
+      "startSec": 70.27,
+      "endSec": 170.64,
+      "startFrame": 2108,
+      "endFrame": 5119
+    },
+    {
+      "index": 3,
+      "part": "part3.wav",
+      "startSec": 171.09,
+      "endSec": 293.35,
+      "startFrame": 5133,
+      "endFrame": 8800
+    }
+  ],
   "words": []
 }

@@ -5,8 +5,8 @@
  * Normalizes any WAV/MP3 track (voiceover or BGM) using Remotion's bundled FFmpeg.
  *
  * Usage:
- *   npm run normalize:audio public/assets/audio/voiceover-master.wav
- *   npm run normalize:audio public/assets/audio/bgm.mp3 -- --lufs=-22 --tp=-1.5
+ *   npm run normalize:audio public/petrol-pump/master_vo.wav
+ *   npm run normalize:audio public/petrol-pump/bgm.mp3 -- --lufs=-22 --tp=-1.5
  */
 const fs = require("node:fs");
 const path = require("node:path");

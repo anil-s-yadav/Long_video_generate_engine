@@ -14,7 +14,7 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const SRC_DIR = path.join(ROOT, "src");
-const SHARED_DIRS = new Set(["assets", "bgm", "sfx"]);
+const SHARED_DIRS = new Set(["bgm", "sfx"]);
 const doFix = process.argv.includes("--fix");
 
 const toKebab = (name) =>

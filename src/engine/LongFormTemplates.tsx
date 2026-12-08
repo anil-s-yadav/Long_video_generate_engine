@@ -11,8 +11,9 @@ import { BeatTransitionType, SceneStage } from "./SceneStage";
 import { resolveLongFormAsset } from "./perfHelpers";
 
 export interface HeroClipSceneProps {
-  /** Filename inside `public/assets/clips/` or relative path (optional studio gradient fallback if omitted) */
+  /** Filename inside `public/<episodeFolder>/` or relative path inside `public/` (optional studio gradient fallback if omitted) */
   clip?: string;
+  episodeFolder?: string;
   playbackRate?: number;
   trimBefore?: number;
   zoomKeyframes?: ZoomKeyframe[];
@@ -31,6 +32,7 @@ export interface HeroClipSceneProps {
  */
 export const HeroClipScene: React.FC<HeroClipSceneProps> = ({
   clip,
+  episodeFolder,
   playbackRate = 1.0,
   trimBefore = 0,
   zoomKeyframes = [
@@ -61,7 +63,7 @@ export const HeroClipScene: React.FC<HeroClipSceneProps> = ({
         <PunchZoom keyframes={zoomKeyframes} transformOrigin={transformOrigin}>
           {clip ? (
             <OffthreadVideo
-              src={resolveLongFormAsset("clips", clip)}
+              src={resolveLongFormAsset(clip, episodeFolder)}
               playbackRate={playbackRate}
               startFrom={trimBefore}
               muted
@@ -89,8 +91,9 @@ export const HeroClipScene: React.FC<HeroClipSceneProps> = ({
 };
 
 export interface StillKenBurnsSceneProps {
-  /** Filename inside `public/assets/stills/` or relative path */
+  /** Filename inside `public/<episodeFolder>/` or relative path inside `public/` */
   still?: string;
+  episodeFolder?: string;
   zoomFrom?: number;
   zoomTo?: number;
   panX?: number;
@@ -107,6 +110,7 @@ export interface StillKenBurnsSceneProps {
  */
 export const StillKenBurnsScene: React.FC<StillKenBurnsSceneProps> = ({
   still,
+  episodeFolder,
   zoomFrom = 1.0,
   zoomTo = 1.08,
   panX = 0,
@@ -134,7 +138,7 @@ export const StillKenBurnsScene: React.FC<StillKenBurnsSceneProps> = ({
         >
           {still ? (
             <Img
-              src={resolveLongFormAsset("stills", still)}
+              src={resolveLongFormAsset(still, episodeFolder)}
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (
@@ -159,9 +163,10 @@ export const StillKenBurnsScene: React.FC<StillKenBurnsSceneProps> = ({
 };
 
 export interface SplitDataSceneProps {
-  /** Left visual panel: clip in `public/assets/clips/` or still in `public/assets/stills/` */
+  /** Left visual panel: clip or still inside `public/<episodeFolder>/` (or relative `public/` path) */
   clip?: string;
   still?: string;
+  episodeFolder?: string;
   mediaPosition?: "left" | "right";
   chapterBanner?: OverlayChapterBannerProps;
   /** Right/opposite half slot for <LedgerTable /> or <BarChart /> */
@@ -176,6 +181,7 @@ export interface SplitDataSceneProps {
 export const SplitDataScene: React.FC<SplitDataSceneProps> = ({
   clip,
   still,
+  episodeFolder,
   mediaPosition = "left",
   chapterBanner,
   dataSlot,
@@ -196,13 +202,13 @@ export const SplitDataScene: React.FC<SplitDataSceneProps> = ({
     >
       {clip ? (
         <OffthreadVideo
-          src={resolveLongFormAsset("clips", clip)}
+          src={resolveLongFormAsset(clip, episodeFolder)}
           muted
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : still ? (
         <Img
-          src={resolveLongFormAsset("stills", still)}
+          src={resolveLongFormAsset(still, episodeFolder)}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : (

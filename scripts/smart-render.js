@@ -167,7 +167,7 @@ function buildEpisodePublicStage(slug, scanFiles) {
   fs.rmSync(stageDir, { recursive: true, force: true });
   fs.mkdirSync(stageDir, { recursive: true });
 
-  const needed = new Set(["assets", "bgm", "sfx", slug]);
+  const needed = new Set(["bgm", "sfx", slug]);
   if (Array.isArray(epConfig.sharedAssetDirs)) {
     for (const d of epConfig.sharedAssetDirs) needed.add(d);
   }

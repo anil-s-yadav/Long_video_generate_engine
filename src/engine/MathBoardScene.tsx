@@ -36,6 +36,7 @@ export interface MathBoardSceneProps {
   /** Used when `layout === "split-visual"` */
   still?: string;
   clip?: string;
+  episodeFolder?: string;
   bullets?: MathSplitBullet[];
   children?: React.ReactNode;
 }
@@ -75,7 +76,7 @@ const PANEL_STYLE: React.CSSProperties = {
  * Pure Remotion 16:9 Documentary Math & Data Canvas (NO backdropFilter, GPU transforms only).
  */
 export const MathBoardScene: React.FC<MathBoardSceneProps> = React.memo(
-  ({ layout, title, subtitle, ledgerLines = [], bars = [], still, clip, bullets = [], children }) => {
+  ({ layout, title, subtitle, ledgerLines = [], bars = [], still, clip, episodeFolder, bullets = [], children }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
 
@@ -279,13 +280,13 @@ export const MathBoardScene: React.FC<MathBoardSceneProps> = React.memo(
               >
                 {clip ? (
                   <OffthreadVideo
-                    src={resolveLongFormAsset("clips", clip)}
+                    src={resolveLongFormAsset(clip, episodeFolder)}
                     muted
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 ) : still ? (
                   <Img
-                    src={resolveLongFormAsset("stills", still)}
+                    src={resolveLongFormAsset(still, episodeFolder)}
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                 ) : (

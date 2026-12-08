@@ -13,60 +13,69 @@ export interface LongFormEpisodeProps {
   timeline: EpisodeTimelineConfig;
 }
 
-const SceneContent: React.FC<{ scene: LongFormSceneSpec }> = React.memo(({ scene }) => {
-  const overlays = (
-    <>
-      {scene.chapterBanner && <ChapterBanner {...scene.chapterBanner} />}
-      {scene.calloutBadges?.map((b, idx) => (
-        <CalloutBadge key={idx} {...b} />
-      ))}
-      {scene.sfx?.map((fx, idx) => (
-        <WidgetSfx
-          key={idx}
-          sfx={fx.key}
-          from={fx.fromFrame}
-          durationInFrames={18}
-          volume={fx.volume}
-        />
-      ))}
-    </>
-  );
+const SceneContent: React.FC<{ scene: LongFormSceneSpec; episodeFolder?: string }> = React.memo(
+  ({ scene, episodeFolder }) => {
+    const overlays = (
+      <>
+        {scene.chapterBanner && <ChapterBanner {...scene.chapterBanner} />}
+        {scene.calloutBadges?.map((b, idx) => (
+          <CalloutBadge key={idx} {...b} />
+        ))}
+        {scene.sfx?.map((fx, idx) => (
+          <WidgetSfx
+            key={idx}
+            sfx={fx.key}
+            from={fx.fromFrame}
+            durationInFrames={18}
+            volume={fx.volume}
+          />
+        ))}
+      </>
+    );
 
-  if (scene.kind === "video") {
+    if (scene.kind === "video") {
+      return (
+        <VideoScene
+          clip={scene.clip}
+          episodeFolder={episodeFolder}
+          clipDurationFrames={scene.clipDurationFrames}
+          zoomEnd={scene.zoomEnd}
+        >
+          {overlays}
+        </VideoScene>
+      );
+    }
+
+    if (scene.kind === "still") {
+      return (
+        <StillScene
+          still={scene.still}
+          episodeFolder={episodeFolder}
+          motion={scene.motion}
+          dimOverlay={scene.dimOverlay}
+        >
+          {overlays}
+        </StillScene>
+      );
+    }
+
     return (
-      <VideoScene
+      <MathBoardScene
+        layout={scene.layout}
+        title={scene.title}
+        subtitle={scene.subtitle}
+        ledgerLines={scene.ledgerLines}
+        bars={scene.bars}
+        still={scene.still}
         clip={scene.clip}
-        clipDurationFrames={scene.clipDurationFrames}
-        zoomEnd={scene.zoomEnd}
+        episodeFolder={episodeFolder}
+        bullets={scene.bullets}
       >
         {overlays}
-      </VideoScene>
+      </MathBoardScene>
     );
   }
-
-  if (scene.kind === "still") {
-    return (
-      <StillScene still={scene.still} motion={scene.motion} dimOverlay={scene.dimOverlay}>
-        {overlays}
-      </StillScene>
-    );
-  }
-
-  return (
-    <MathBoardScene
-      layout={scene.layout}
-      title={scene.title}
-      subtitle={scene.subtitle}
-      ledgerLines={scene.ledgerLines}
-      bars={scene.bars}
-      still={scene.still}
-      clip={scene.clip}
-      bullets={scene.bullets}
-    >
-      {overlays}
-    </MathBoardScene>
-  );
-});
+);
 
 /**
  * Reusable Memory-Safe 16:9 Long-Form Documentary Engine Composition.
@@ -116,7 +125,7 @@ export const LongFormEpisode: React.FC<LongFormEpisodeProps> = ({ timeline }) =>
           durationInFrames={scene.durationFrames}
           premountFor={15}
         >
-          <SceneContent scene={scene} />
+          <SceneContent scene={scene} episodeFolder={timeline.episodeFolder} />
         </Sequence>
       ))}
 

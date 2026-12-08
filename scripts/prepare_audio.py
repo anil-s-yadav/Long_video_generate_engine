@@ -4,7 +4,7 @@ Multi-Part Long-Form Audio Normalizer, Stitcher & Devanagari Whisper Sync (`30fp
 
 Usage:
   npm run prep-audio
-  python scripts/prepare_audio.py --audio-dir public/assets/audio --episode ep01_petrol_pump --fps 30
+  python scripts/prepare_audio.py --folder petrol-pump --episode ep01_petrol_pump --fps 30
 """
 import argparse
 import json
@@ -106,10 +106,60 @@ def transcribe_words(master_wav: Path, fps: int) -> tuple[str, list[dict]]:
     return ("none", [])
 
 
+SHARED_PUBLIC_DIRS = {"bgm", "sfx", "assets"}
+
+
+def resolve_episode_asset_dir(audio_dir_arg: str | None, folder_arg: str | None, episode: str) -> tuple[Path, Path]:
+    """
+    Resolves `(episode_root_in_public, wav_scan_dir)` for `public/<episode-folder>/`.
+    Supports part*.wav directly in `public/<episode-folder>/` or in `<folder>/audio/`.
+    """
+    public_root = ROOT / "public"
+    if audio_dir_arg:
+        raw_dir = (ROOT / audio_dir_arg).resolve()
+        ep_root = raw_dir.parent if raw_dir.name.lower() == "audio" and raw_dir.parent != public_root else raw_dir
+        return ep_root, raw_dir
+
+    if folder_arg:
+        ep_root = (public_root / folder_arg.strip("/\\")).resolve()
+    else:
+        candidates = sorted(
+            [p for p in public_root.iterdir() if p.is_dir() and p.name.lower() not in SHARED_PUBLIC_DIRS],
+            key=lambda p: p.name.lower(),
+        )
+        ep_slug = re.sub(r"^ep\d+[_-]*", "", episode.lower()).replace("_", "-")
+        ep_kebab = episode.lower().replace("_", "-")
+        matched = next(
+            (
+                p
+                for p in candidates
+                if p.name.lower() in {ep_slug, ep_kebab, episode.lower()}
+                or ep_slug in p.name.lower().replace(" ", "-")
+            ),
+            None,
+        )
+        if matched is not None:
+            ep_root = matched.resolve()
+        elif len(candidates) == 1:
+            ep_root = candidates[0].resolve()
+        else:
+            fallback_name = ep_slug or ep_kebab or "ep01"
+            ep_root = (public_root / fallback_name).resolve()
+
+    if ep_root.exists():
+        direct_parts = [p for p in ep_root.iterdir() if p.is_file() and re.match(r"^part\d+.*\.wav$", p.name, re.I)]
+        nested_audio = ep_root / "audio"
+        if not direct_parts and nested_audio.is_dir():
+            return ep_root, nested_audio.resolve()
+    return ep_root, ep_root
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Normalize & stitch multi-part voiceovers + Whisper word sync.")
-    parser.add_argument("--audio-dir", default="public/assets/audio")
+    parser.add_argument("--audio-dir", default=None, help="Explicit override directory containing part*.wav")
+    parser.add_argument("--folder", default=None, help="Episode folder inside public/ (e.g. petrol-pump)")
     parser.add_argument("--episode", default="ep01_petrol_pump")
+    parser.add_argument("--bgm", default=None, help="Optional relative path inside public/ (e.g. bgm/noir-mystery.mp3)")
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--gap", type=float, default=0.45)
     parser.add_argument("--lufs", type=float, default=-14.0)
@@ -119,27 +169,39 @@ def main() -> None:
     ffmpeg_bin = find_bin("ffmpeg")
     ffprobe_bin = find_bin("ffprobe")
 
-    audio_dir = (ROOT / args.audio_dir).resolve()
+    ep_asset_dir, scan_dir = resolve_episode_asset_dir(args.audio_dir, args.folder, args.episode)
+    rel_folder = ep_asset_dir.relative_to(ROOT / "public").as_posix()
     ep_dir = (ROOT / "src" / "episodes" / args.episode).resolve()
     ep_dir.mkdir(parents=True, exist_ok=True)
-    audio_dir.mkdir(parents=True, exist_ok=True)
+    ep_asset_dir.mkdir(parents=True, exist_ok=True)
 
     part_files = sorted(
-        [p for p in audio_dir.iterdir() if p.is_file() and re.match(r"^part\d+.*\.wav$", p.name, re.I)],
+        [p for p in scan_dir.iterdir() if p.is_file() and re.match(r"^part\d+.*\.wav$", p.name, re.I)],
         key=natural_part_key,
-    )
+    ) if scan_dir.exists() else []
 
-    has_bgm = (audio_dir / "bgm.mp3").exists()
+    if args.bgm:
+        bgm_rel = args.bgm.lstrip("/\\").replace("\\", "/")
+        has_bgm = (ROOT / "public" / bgm_rel).exists()
+    else:
+        has_bgm = (ep_asset_dir / "bgm.mp3").exists() or (scan_dir / "bgm.mp3").exists()
+        bgm_rel = f"{rel_folder}/bgm.mp3" if (ep_asset_dir / "bgm.mp3").exists() or not (scan_dir / "bgm.mp3").exists() else f"{scan_dir.relative_to(ROOT / 'public').as_posix()}/bgm.mp3"
+
     manifest_path = ep_dir / "audio_manifest.json"
-    master_wav = audio_dir / "master_vo.wav"
+    master_wav = ep_asset_dir / "master_vo.wav"
+    master_mp3 = ep_asset_dir / "master_vo.mp3"
+    master_vo_rel = f"{rel_folder}/master_vo.mp3"
+    master_wav_rel = f"{rel_folder}/master_vo.wav"
 
     if not part_files:
-        print(f"[prep-audio] No part*.wav files found in {audio_dir}; writing clean empty manifest.")
+        print(f"[prep-audio] No part*.wav files found in {scan_dir}; writing clean empty manifest.")
         manifest = {
             "fps": args.fps,
-            "masterVoPath": "assets/audio/master_vo.wav",
-            "hasMasterVo": master_wav.exists(),
-            "bgmPath": "assets/audio/bgm.mp3",
+            "episodeFolder": rel_folder,
+            "masterVoPath": master_vo_rel,
+            "masterVoWavPath": master_wav_rel,
+            "hasMasterVo": master_mp3.exists() or master_wav.exists(),
+            "bgmPath": bgm_rel,
             "hasBgm": has_bgm,
             "bgmVolume": 0.07,
             "totalDurationSec": 0.0,
@@ -244,15 +306,35 @@ def main() -> None:
             check=True,
         )
 
+        subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(master_wav),
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "192k",
+                str(master_mp3),
+            ],
+            check=True,
+        )
+
     total_sec = get_duration(ffprobe_bin, master_wav)
     total_frames = int(math.ceil(total_sec * args.fps))
     whisper_engine, words = transcribe_words(master_wav, args.fps)
 
+    mp3_mb = master_mp3.stat().st_size / (1024 * 1024)
     manifest = {
         "fps": args.fps,
-        "masterVoPath": "assets/audio/master_vo.wav",
+        "episodeFolder": rel_folder,
+        "masterVoPath": master_vo_rel,
+        "masterVoWavPath": master_wav_rel,
         "hasMasterVo": True,
-        "bgmPath": "assets/audio/bgm.mp3",
+        "bgmPath": bgm_rel,
         "hasBgm": has_bgm,
         "bgmVolume": 0.07,
         "totalDurationSec": round(total_sec, 4),
@@ -263,7 +345,7 @@ def main() -> None:
     }
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
-        f"[prep-audio] Stitched {len(part_files)} parts -> {master_wav.relative_to(ROOT)} "
+        f"[prep-audio] Stitched {len(part_files)} parts -> {master_mp3.relative_to(ROOT)} ({mp3_mb:.2f} MB) + {master_wav.name} "
         f"({total_sec:.2f}s / {total_frames}f @ {args.fps}fps, engine={whisper_engine}, words={len(words)})"
     )
 

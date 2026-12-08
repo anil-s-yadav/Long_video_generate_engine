@@ -58,6 +58,7 @@ export type LongFormSceneSpec = SceneOverlayCue & {
 
 export interface EpisodeTimelineConfig {
   episodeId: string;
+  episodeFolder: string;
   title: string;
   fps: number;
   width: number;
@@ -83,15 +84,16 @@ export interface EpisodeTimelineConfig {
  */
 export const EP01_TIMELINE: EpisodeTimelineConfig = {
   episodeId: "ep01_petrol_pump",
+  episodeFolder: "petrol-pump",
   title: "पेट्रोल पंप का असली मुनाफा गणित",
   fps: 30,
   width: 1920,
   height: 1080,
   showSubtitles: true,
   hasMasterVo: Boolean(audioManifest.hasMasterVo),
-  masterVoPath: audioManifest.masterVoPath || "assets/audio/master_vo.wav",
+  masterVoPath: audioManifest.masterVoPath || "petrol-pump/master_vo.mp3",
   hasBgm: Boolean(audioManifest.hasBgm),
-  bgmPath: audioManifest.bgmPath || "assets/audio/bgm.mp3",
+  bgmPath: audioManifest.bgmPath || "petrol-pump/bgm.mp3",
   bgmVolume: typeof audioManifest.bgmVolume === "number" ? audioManifest.bgmVolume : 0.07,
   chapterStartFrames: [0, 150, 300],
   totalFrames:
