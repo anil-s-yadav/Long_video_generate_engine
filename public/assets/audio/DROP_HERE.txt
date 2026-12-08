@@ -1,0 +1,9 @@
+Drop multi-part raw voiceover WAV/MP3 files here:
+  - part1.wav
+  - part2.wav
+  - part3.wav
+  - (optional) bgm.mp3
+
+Then run from D:\Long_video_generate_engine:
+  npm run stitch:audio
+  npm run whisper:sync

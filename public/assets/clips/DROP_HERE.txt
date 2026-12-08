@@ -1,0 +1,3 @@
+Drop 10-12 animated 16:9 hero MP4 clips (1920x1080) here.
+Tip: Slice long trailers/footage into fast-seek (-g 12 -bf 0 -an) 1920x1080 proxies with:
+  npm run slice:broll <source.mp4> <startSec> <durationSec> public/assets/clips/<name>.mp4

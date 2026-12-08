@@ -1,0 +1,36 @@
+{
+  "name": "remotion-longform-video-engine",
+  "version": "1.0.0",
+  "description": "High-performance 16:9 Full HD (1920x1080, 30fps) YouTube long-form documentary engine powered by Remotion",
+  "scripts": {
+    "prep-audio": "python scripts/prepare_audio.py",
+    "gen-sfx": "node scripts/generate_sfx.mjs",
+    "studio": "remotion studio src/index.ts",
+    "qa:stills": "node scripts/render-qa-stills.mjs",
+    "render:draft": "node scripts/render-longform.mjs --draft",
+    "render:final": "node scripts/render-longform.mjs --final",
+    "start": "remotion studio src/index.ts",
+    "dev": "remotion studio src/index.ts",
+    "preview": "remotion studio src/index.ts",
+    "slice:broll": "node scripts/slice-broll.js",
+    "new:episode": "node scripts/new-episode.js",
+    "clean:public": "node scripts/normalize-public.js",
+    "typecheck": "tsc --noEmit",
+    "render": "node scripts/smart-render.js"
+  },
+  "dependencies": {
+    "@remotion/captions": "^4.0.546",
+    "@remotion/cli": "^4.0.546",
+    "@remotion/google-fonts": "^4.0.546",
+    "@remotion/media": "^4.0.546",
+    "@remotion/transitions": "^4.0.546",
+    "@types/node": "^26.6.6",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "lucide-react": "^1.79.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.546",
+    "typescript": "^7.0.2"
+  }
+}

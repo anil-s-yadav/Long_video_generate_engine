@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "masterVoPath": "assets/audio/master_vo.wav",
+  "hasMasterVo": false,
+  "bgmPath": "assets/audio/bgm.mp3",
+  "hasBgm": false,
+  "bgmVolume": 0.07,
+  "totalDurationSec": 0.0,
+  "totalFrames": 0,
+  "whisperEngine": "none",
+  "chapters": [],
+  "words": []
+}
